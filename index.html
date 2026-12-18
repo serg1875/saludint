@@ -3358,7 +3358,7 @@ function anonCfgHTML(){return `<div class="card"><h3>🔍 Datos para análisis (
 // =====================================================================
 //  V17: entregado / pendiente por producto y receta → caja
 // =====================================================================
-APPVER='18';
+APPVER='18.1';
 const itemPend=(v,i)=>!esCons(i)&&(i.pend!==undefined?!!i.pend:!!v.entregaPendiente);
 const pendTxt=v=>v.items.filter(i=>itemPend(v,i)).map(i=>`${i.cantidad>1?i.cantidad+' ':''}${i.nombre.replace(/ \(ejemplo\)/,'')}`).join(', ');
 function normCart(){
@@ -3572,6 +3572,7 @@ function nbTarjetaCuenta(){
   const u=NB.user;
   return `<div><p class="sm">Sesión: <b>${esc(u?u.email:'—')}</b> · ${NB.rol==='admin'?'Administración':'Asistente'} · <span class="muted">${navigator.onLine?'en línea':'sin internet'}</span></p>
   <div class="toolbar">${NB.rol==='admin'?`<button class="btn primary" onclick="nbUsuarios()">👥 Usuarios y permisos</button><button class="btn" onclick="nbResync()">🔄 Volver a sincronizar todo</button>`:''}<button class="btn" onclick="nbSalir()">Cerrar sesión</button></div>
+  ${NB.rol==='admin'?`<label style="max-width:360px">WhatsApp donde recibes las mediciones del asistente<input value="${esc(S.config.waMediciones||'')}" placeholder="Ej. 461 121 3221" inputmode="tel" onchange="S.config.waMediciones=this.value.trim();saveConfig();toast('Guardado')"></label>`:''}
   ${NB.rol==='admin'?`<p class="xs muted">En la nube se guarda: agenda, pacientes (sin historia clínica), sala, mediciones, inventario, ventas y cortes. Historia clínica, recetas y documentos se quedan solo en esta computadora: sigue haciendo tu respaldo.</p>`:''}</div>`;
 }
 function nbPanel(){if(NB.user)openModal(`<h3>Conexión</h3>${nbTarjetaCuenta()}<div class="toolbar"><button class="btn" onclick="closeModal()">Cerrar</button></div>`)}
@@ -3672,7 +3673,10 @@ function medWA(id){
   const x={...m};delete x._u;
   const cod=btoa(unescape(encodeURIComponent(JSON.stringify(x)))).replace(/=+$/,'');
   L.push('','Código para el sistema:','SIMED1.'+cod);
-  open('https://wa.me/?text='+encodeURIComponent(limpiarWA(L.join('\n'))),'_blank');
+  const txt=limpiarWA(L.join('\n')),u=S.config.waMediciones&&waLink(S.config.waMediciones,txt);
+  if(u){open(u,'_blank');return}                       // directo al WhatsApp de la doctora
+  if(navigator.share){navigator.share({text:txt}).catch(()=>{});return}  // iPhone: menú Compartir → WhatsApp
+  open('whatsapp://send?text='+encodeURIComponent(txt),'_blank');
 }
 function medPegar(){
   openModal(`<h3>📥 Pegar mediciones de WhatsApp</h3><p class="sm muted">Copia el mensaje completo que mandó el asistente (incluye la línea que empieza con <b>SIMED1.</b>) y pégalo aquí. Puedes pegar varios mensajes juntos.</p>
