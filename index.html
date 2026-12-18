@@ -671,6 +671,7 @@ async function load(){
     for(const [i,n] of ini.entries()){await save('sedes',{id:uid(),nombre:n,direccion:'',dias:[],inicio:'10:00',fin:'18:00',descansoIni:'',descansoFin:'',duracion:30,color:COLORS[i],activa:true,orden:i})}}
     S.config.sedesIniciales=true;
   }
+  if(PERFIL.id==='salud'&&S.config.waMediciones===undefined)S.config.waMediciones='461 122 3812';
   await saveConfig();
 }
 
@@ -3358,7 +3359,7 @@ function anonCfgHTML(){return `<div class="card"><h3>🔍 Datos para análisis (
 // =====================================================================
 //  V17: entregado / pendiente por producto y receta → caja
 // =====================================================================
-APPVER='18.1';
+APPVER='18.2';
 const itemPend=(v,i)=>!esCons(i)&&(i.pend!==undefined?!!i.pend:!!v.entregaPendiente);
 const pendTxt=v=>v.items.filter(i=>itemPend(v,i)).map(i=>`${i.cantidad>1?i.cantidad+' ':''}${i.nombre.replace(/ \(ejemplo\)/,'')}`).join(', ');
 function normCart(){
