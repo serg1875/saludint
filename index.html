@@ -511,7 +511,7 @@ body.movil #pacList th:nth-child(n+4),body.movil #pacList td:nth-child(n+4){disp
 .medwa{background:#fff7e0!important;border-color:#f2c94c!important;color:#6b4e00!important;font-weight:600}
 /* v19 */
 .llego{display:inline-flex;align-items:center;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:600;border:1px dashed #cbd5e1;color:#94a3b8;background:#f8fafc;white-space:nowrap;margin-right:6px}
-.llego.on{border:1px solid #0d9488;color:#fff;background:#14b8a6;box-shadow:0 0 0 3px rgba(20,184,166,.25),0 0 14px rgba(20,184,166,.55);animation:llegoP 2.4s ease-in-out infinite}
+.llego{cursor:pointer;font-family:inherit}.llego:hover{border-color:#14b8a6;color:#0d9488}.llego.on{border:1px solid #0d9488;color:#fff;background:#14b8a6;box-shadow:0 0 0 3px rgba(20,184,166,.25),0 0 14px rgba(20,184,166,.55);animation:llegoP 2.4s ease-in-out infinite}
 @keyframes llegoP{50%{box-shadow:0 0 0 5px rgba(20,184,166,.15),0 0 20px rgba(20,184,166,.7)}}
 .btn.dots{font-weight:800;letter-spacing:1px;padding-left:10px;padding-right:10px}
 .chip.pcob{background:#fff4d6;color:#8a5a00;border:1px solid #f2c94c}
@@ -3377,7 +3377,7 @@ function anonCfgHTML(){return `<div class="card"><h3>🔍 Datos para análisis (
 // =====================================================================
 //  V17: entregado / pendiente por producto y receta → caja
 // =====================================================================
-APPVER='19';
+APPVER='19.1';
 const itemPend=(v,i)=>!esCons(i)&&(i.pend!==undefined?!!i.pend:!!v.entregaPendiente);
 const pendTxt=v=>v.items.filter(i=>itemPend(v,i)).map(i=>`${i.cantidad>1?i.cantidad+' ':''}${i.nombre.replace(/ \(ejemplo\)/,'')}`).join(', ');
 function normCart(){
@@ -3665,7 +3665,7 @@ function vMovilHoy(){
     }
     if(md)b+=`<button class="btn medwa" onclick="medWA('${md.id}')">📤 Enviar mediciones a la doctora</button>`;
     const cls=c.estado==='atendida'?'done':!viva?'off':c.llegada?'insala':tarde?'late':'pend';
-    return `<div class="mcard ${cls}"><div class="mtop"><span class="mh">${fmtHora(c.hora)}</span>${chip(c.estado)}${c.llegada&&viva?`<span class="chip inchip">En sala ${hl}</span>`:''}${tarde?'<span class="chip st-no_asistio">No ha llegado</span>':''}</div>
+    return `<div class="mcard ${cls}"><div class="mtop"><span class="mh">${fmtHora(c.hora)}</span>${chip(c.estado)}${c.llegada&&viva?`<span class="chip inchip" onclick="toggleLlegada('${c.id}')">En sala ${hl} ✕</span>`:''}${tarde?'<span class="chip st-no_asistio">No ha llegado</span>':''}</div>
       <div class="mname"><a onclick="verPaciente('${p.id}')">${esc(p.nombre)}</a>${ed!=null?` <span class="muted">· ${ed} años</span>`:''}${faltasBadge(p.id)}</div>
       <div class="muted sm">${esc(c.tipo||'')} · ${esc(sedeNom(c.sedeId))}${c.notas?' · '+esc(c.notas):''}</div>
       ${md?`<div class="mvals">${resumenMed(md)}</div>`:''}${alertasPac(p.id)?`<div class="sm">${alertasPac(p.id)}</div>`:''}
@@ -3755,13 +3755,13 @@ const _filaSalaD=filaSala;filaSala=function(c,i){
   else if(c.estado==='atendida')a+=rxBtnSala(c);
   a+=`<button class="btn sm dots" onclick="salaMas('${c.id}')" title="Más acciones">⋯</button>`;
   const cls=c.estado==='atendida'?'done':!viva?'off':c.llegada?'insala':'pend';
-  const llego=viva?(c.llegada?'<span class="llego on">✓ Ya llegó</span>':'<span class="llego">Ya llegó</span>'):'';
+  const llego=viva?`<button class="llego ${c.llegada?'on':''}" onclick="toggleLlegada('${c.id}')" title="${c.llegada?'Toca para quitar':'Toca para marcar que ya llegó'}">${c.llegada?'✓ ':''}Ya llegó</button>`:'';
   return `<div class="srow ${cls}">${typeof i==="number"?`<span class="snum">${i+1}</span>`:""}<div class="hora">${fmtHora(c.hora)}</div><div class="who"><a class="lnk" onclick="verPaciente('${p.id}')">${esc(p.nombre)}</a>${edadDe(p)!=null?` <span class="muted sm">· ${edadDe(p)} años</span>`:''} ${alertasPac(p.id)}${alergiaChip(p.id)}${sinCobrar(c)?' <span class="chip pcob">💲 Por cobrar</span>':''}
   <div class="muted xs">${esc(c.tipo||'')} · ${esc(sedeNom(c.sedeId))}${c.notas?' · '+esc(c.notas):''}</div>${md?`<span class="mvals">${resumenMed(md)}</span>`:''}</div>${llego}${viva?'':chip(c.estado)}<div class="acts">${a}</div></div>`;
 };
 async function marcarAtendidaDra(id){
   const c=citaById(id);if(!c)return;
-  c.estado='atendida';if(!(+c.monto>0))c.porCobrar=true;addHist(c,'Atendida (marcada por la doctora) · queda por cobrar');
+  c.prevEstado=c.estado;c.estado='atendida';if(!(+c.monto>0))c.porCobrar=true;addHist(c,'Atendida (marcada por la doctora) · queda por cobrar');
   await save('citas',c);render();toast('Atendida · queda “por cobrar” para el asistente');
 }
 function salaMas(id){
@@ -3772,6 +3772,7 @@ function salaMas(id){
     b.push(`<button class="btn" onclick="closeModal();marcarNoAsistio('${c.id}')">No asistió</button>`)}
   if(viva||sinCobrar(c))b.push(`<button class="btn primary" onclick="irACaja('${c.id}')">💲 Cobrar en caja</button>`);
   if(c.estado==='atendida'&&S.config.resenaLink&&!c.resenaPedida&&p.aceptaMensajes!==false)b.push(waBtn(c,'resena','Pedir reseña','resenaPedida').replace('btn sm wa','btn wa'));
+  if(c.estado==='atendida')b.push(`<button class="btn" onclick="closeModal();deshacerAtendida('${c.id}')">↩ Deshacer “Atendida” (fue por error)</button>`);
   b.push(`<button class="btn" onclick="closeModal();abrirCita('${c.id}')">📅 Detalle / reagendar</button>`);
   openModal(`<h3>${esc(p.nombre||'')}</h3><div class="meta">${fmtHora(c.hora)} · ${esc(c.tipo||'')} · ${esc(sedeNom(c.sedeId))}</div><div class="masgrid">${b.join('')}</div><div class="mfoot"><button class="btn" onclick="closeModal()">Cerrar</button></div>`);
 }
@@ -3784,7 +3785,7 @@ const _vMovilHoyD=vMovilHoy;vMovilHoy=function(){
   citasDia(today()).filter(sinCobrar).forEach(c=>{
     const k=`onclick="verPaciente('${c.pacienteId}')"`;const i=h.indexOf(k);if(i<0)return;
     const j=h.indexOf('<div class="mbtns">',i);if(j<0)return;
-    h=h.slice(0,j)+`<div class="pcobbar">💲 Atendida · falta cobrar</div><div class="mbtns"><button class="btn primary" onclick="irACaja('${c.id}')">💲 Cobrar</button>`+h.slice(j+'<div class="mbtns">'.length);
+    h=h.slice(0,j)+`<div class="pcobbar">💲 Atendida · falta cobrar</div><div class="mbtns"><button class="btn primary" onclick="irACaja('${c.id}')">💲 Cobrar</button><button class="btn" onclick="deshacerAtendida('${c.id}')">↩ Deshacer</button>`+h.slice(j+'<div class="mbtns">'.length);
   });
   return h;
 };
@@ -3795,6 +3796,20 @@ const _vPOSD=vPOS;vPOS=function(){
   return `<div class="card pcobcard"><b>💲 ${ls.length} atendida${ls.length>1?'s':''} sin cobrar</b>${ls.map(c=>`<div class="row"><div class="who"><b>${esc(pac(c.pacienteId)?.nombre||'')}</b><div class="muted xs">${c.fecha===today()?'Hoy':fmtFechaC(c.fecha)} · ${fmtHora(c.hora)} · ${esc(c.tipo||'')}</div></div><div class="acts"><button class="btn sm primary" onclick="irACaja('${c.id}')">Cobrar</button></div></div>`).join('')}</div>`+h;
 };
 
+
+async function toggleLlegada(id){
+  const c=citaById(id);if(!c)return;
+  if(!c.llegada)return marcarLlegada(id);
+  if(!confirm('¿Quitar “Ya llegó”? La paciente vuelve a quedar como que aún no llega.'))return;
+  delete c.llegada;addHist(c,'Se quitó la llegada (corrección)');await save('citas',c);render();
+}
+async function deshacerAtendida(id){
+  const c=citaById(id);if(!c)return;
+  if(+c.monto>0){alert('Esta consulta ya se cobró en caja. Para corregirla, cancela esa venta en Caja → Día y corte; al cancelarla la paciente regresa a “por atender”.');return}
+  if(!confirm('¿Regresar a esta paciente a “Por atender”?'))return;
+  c.estado=c.prevEstado&&c.prevEstado!=='atendida'?c.prevEstado:'confirmada';delete c.porCobrar;delete c.prevEstado;
+  addHist(c,'Se deshizo “Atendida” (corrección)');await save('citas',c);render();toast('Regresó a “Por atender”');
+}
 // ---------- Agenda de un día (teléfono) ----------
 let AGDIA=null;
 const _vAgendaD=vAgenda;vAgenda=function(){
