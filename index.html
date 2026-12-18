@@ -3278,7 +3278,7 @@ exportarRespaldo=async function(){const d=await armarRespaldo(),nom=`respaldo-${
 const _respCfg15=respaldoCfgHTML;respaldoCfgHTML=function(){if(window.showDirectoryPicker)return _respCfg15();return `<div class="card"><h3>💾 Respaldo</h3><p class="sm" style="margin-top:-4px">En este equipo el respaldo se guarda con un toque: <b>Guardar respaldo → Guardar en Archivos → iCloud Drive</b> (o en una carpeta del iPad). Hazlo al menos una vez por semana; el sistema te recuerda.</p><div class="toolbar"><button class="btn primary" onclick="exportarRespaldo()">💾 Guardar respaldo</button></div><p class="muted xs">Para restaurar: “Restaurar respaldo” y elige el archivo desde Archivos.</p></div>`};
 async function pedirPersistencia(){try{if(navigator.storage&&navigator.storage.persist&&!(await navigator.storage.persisted()))await navigator.storage.persist()}catch(e){}}
 function registrarSW(){if(P_.pwa&&'serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{})}
-function avisoInstalar(){const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;if(!P_.pwa||standalone||!location.protocol.startsWith('http'))return'';return `<div class="banner warn"><span>📲 Para que tu información no se borre, instala el sistema: toca <b>Compartir</b> (□↑) y luego <b>“Agregar a pantalla de inicio”</b>. Ábrelo siempre desde ese ícono.</span></div>`}
+function avisoInstalar(){const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;if(!P_.pwa||standalone||!location.protocol.startsWith('http'))return'';if(NUBE&&!/iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent)||NUBE&&/Macintosh/.test(navigator.userAgent)&&!(navigator.maxTouchPoints>1))return'';return `<div class="banner warn"><span>📲 Para que tu información no se borre, instala el sistema: toca <b>Compartir</b> (□↑) y luego <b>“Agregar a pantalla de inicio”</b>. Ábrelo siempre desde ese ícono.</span></div>`}
 const _renderBanner15=renderBanner;renderBanner=function(){_renderBanner15();const b=$('#banner')||document.querySelector('.banners');const a=avisoInstalar();if(a&&b&&!b.innerHTML.includes('pantalla de inicio'))b.insertAdjacentHTML('afterbegin',a)};
 pedirPersistencia();registrarSW();
 const _signos15=signosTxt;signosTxt=function(m){const b=_signos15(m);if(!m)return b;const x=medX().filter(k=>m[k]!=null&&m[k]!=='').map(k=>({grasa:`Grasa ${m[k]}%`,musculo:`Músculo ${m[k]} kg`,visceral:`G. visceral ${m[k]}`,agua:`Agua ${m[k]} L`,cintura:`Cintura ${m[k]} cm`,cadera:`Cadera ${m[k]} cm`})[k]);return [b,...x].filter(Boolean).join(' · ')};
@@ -3358,7 +3358,7 @@ function anonCfgHTML(){return `<div class="card"><h3>🔍 Datos para análisis (
 // =====================================================================
 //  V17: entregado / pendiente por producto y receta → caja
 // =====================================================================
-APPVER='17.1';
+APPVER='18';
 const itemPend=(v,i)=>!esCons(i)&&(i.pend!==undefined?!!i.pend:!!v.entregaPendiente);
 const pendTxt=v=>v.items.filter(i=>itemPend(v,i)).map(i=>`${i.cantidad>1?i.cantidad+' ':''}${i.nombre.replace(/ \(ejemplo\)/,'')}`).join(', ');
 function normCart(){
@@ -3493,6 +3493,7 @@ async function nbSubirFaltantes(col,enNube){
     for(const o of loc){await del(col,o.id)}S[col]=S[col].filter(o=>enNube.has(String(o.id)));if(col==='movimientos')STK=null;NB.pend=true;return;
   }
   if(NB.rol!=='admin')return;
+  if(!forzar&&!(S.pacientes.length||S.citas.length))return; // equipo nuevo sin información real: no subir sedes de ejemplo
   NB.estado='subiendo';nbPintaEstado();
   for(let i=0;i<loc.length;i+=400){
     const b=FB.writeBatch(NB.fs);
@@ -3576,6 +3577,11 @@ function nbTarjetaCuenta(){
 function nbPanel(){if(NB.user)openModal(`<h3>Conexión</h3>${nbTarjetaCuenta()}<div class="toolbar"><button class="btn" onclick="closeModal()">Cerrar</button></div>`)}
 function nbResync(){if(!confirm('Esto vuelve a revisar toda la información de esta computadora contra la nube y sube lo que falte allá. ¿Continuar?'))return;nbColsMias().forEach(c=>localStorage.removeItem(nbKey(c)));localStorage.setItem('nube_forzar_'+NB.user.uid,'1');location.reload()}
 
+// Restaurar un respaldo en la versión en línea: lo restaurado se sube a la nube
+const _restaurarN=restaurar;restaurar=async function(input){
+  const ref=S.pacientes;await _restaurarN(input);
+  if(S.pacientes!==ref&&NB.listo&&NB.rol==='admin'){alert('Ahora se sube a la nube la información del respaldo (agenda, pacientes, ventas…). La historia clínica, recetas y documentos se quedan solo en esta computadora.');nbColsMias().forEach(c=>localStorage.removeItem(nbKey(c)));localStorage.setItem('nube_forzar_'+NB.user.uid,'1');location.reload()}
+};
 // Usuarios (solo administración)
 async function nbUsuarios(){
   openModal(`<h3>Usuarios y permisos</h3><div id="nbUL" class="muted sm">Cargando…</div>
