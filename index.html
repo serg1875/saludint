@@ -508,6 +508,7 @@ body.movil .pos{display:flex!important;flex-direction:column;gap:0}body.movil .p
 body.movil .pos .consbig{order:1}body.movil .pos>div:first-child>.card:nth-of-type(1){order:2}body.movil .pos .card.cart{order:3}body.movil .pos>div:first-child>.card:nth-of-type(2){order:4}
 body.movil .pos>*>*{margin-bottom:10px}
 body.movil #pacList th:nth-child(n+4),body.movil #pacList td:nth-child(n+4){display:none}body.movil #pacList table{display:table}
+.medwa{background:#fff7e0!important;border-color:#f2c94c!important;color:#6b4e00!important;font-weight:600}
 /* ---- Teléfono ---- */
 body.movil{min-width:0!important;overflow-x:hidden;padding-bottom:calc(64px + env(safe-area-inset-bottom))}
 body.movil header{position:sticky;top:0;z-index:50;display:flex;flex-wrap:nowrap;align-items:center;gap:8px;padding:calc(6px + env(safe-area-inset-top)) 12px 6px;min-height:0}
@@ -3359,7 +3360,7 @@ function anonCfgHTML(){return `<div class="card"><h3>🔍 Datos para análisis (
 // =====================================================================
 //  V17: entregado / pendiente por producto y receta → caja
 // =====================================================================
-APPVER='18.2';
+APPVER='18.3';
 const itemPend=(v,i)=>!esCons(i)&&(i.pend!==undefined?!!i.pend:!!v.entregaPendiente);
 const pendTxt=v=>v.items.filter(i=>itemPend(v,i)).map(i=>`${i.cantidad>1?i.cantidad+' ':''}${i.nombre.replace(/ \(ejemplo\)/,'')}`).join(', ');
 function normCart(){
@@ -3631,7 +3632,7 @@ function vMovilHoy(){
   const pend=cs.filter(c=>['agendada','confirmada'].includes(c.estado)),aten=cs.filter(c=>c.estado==='atendida'),fuera=cs.filter(c=>['no_asistio','cancelada'].includes(c.estado));
   const sedes=[...new Set(cs.map(c=>c.sedeId))];
   const tarjeta=c=>{
-    const p=pac(c.pacienteId),ed=edadDe(p),md=medDeCita(c.id),viva=['agendada','confirmada'].includes(c.estado),tarde=viva&&!c.llegada&&toMin(c.hora)+15<nowMin();
+    const p=pac(c.pacienteId),ed=edadDe(p),md=medDeCita(c.id)||medsDe(c.pacienteId).find(m=>m.fecha===c.fecha),viva=['agendada','confirmada'].includes(c.estado),tarde=viva&&!c.llegada&&toMin(c.hora)+15<nowMin();
     const hl=c.llegada?new Date(c.llegada).toLocaleTimeString('es-MX',{hour:'numeric',minute:'2-digit'}):'';
     let b='';
     if(viva){
@@ -3645,7 +3646,7 @@ function vMovilHoy(){
       if(v)b+=`<button class="btn" onclick="verVenta('${v.id}')">🧾 Ticket</button>`;
       b+=`<button class="btn ${md?'medok':''}" onclick="MRET=null;abrirMedicion('${c.pacienteId}','${c.id}')">${md?'✓':'📋'} Mediciones</button>`;
     }
-    if(md)b+=`<button class="btn" onclick="medWA('${md.id}')" title="Por si no hay internet en el sistema">📤 Mediciones por WhatsApp</button>`;
+    if(md)b+=`<button class="btn medwa" onclick="medWA('${md.id}')">📤 Enviar mediciones a la doctora</button>`;
     const cls=c.estado==='atendida'?'done':!viva?'off':c.llegada?'insala':tarde?'late':'pend';
     return `<div class="mcard ${cls}"><div class="mtop"><span class="mh">${fmtHora(c.hora)}</span>${chip(c.estado)}${c.llegada&&viva?`<span class="chip inchip">En sala ${hl}</span>`:''}${tarde?'<span class="chip st-no_asistio">No ha llegado</span>':''}</div>
       <div class="mname"><a onclick="verPaciente('${p.id}')">${esc(p.nombre)}</a>${ed!=null?` <span class="muted">· ${ed} años</span>`:''}${faltasBadge(p.id)}</div>
@@ -3704,7 +3705,11 @@ async function medPegarOk(){
 // Botón para la doctora en la Sala de espera (versión en línea)
 const _salaHoyM=salaHoy;salaHoy=function(){const h=_salaHoyM();if(!NUBE||esAsist())return h;return h.replace('<div class="prog">',`<button class="btn sm" style="margin-right:8px" onclick="medPegar()" title="Por si el asistente las mandó por WhatsApp">📥 Mediciones de WhatsApp</button><div class="prog">`)};
 
-const _bannerM=renderBanner;renderBanner=function(){_bannerM();if(esAsist())document.querySelectorAll('#banner > div').forEach(e=>{if(/respaldo/i.test(e.textContent))e.remove()})};
+const _bannerM=renderBanner;renderBanner=function(){_bannerM();if(esAsist())document.querySelectorAll('#banner > div').forEach(e=>{if(/respaldo|Falta indicar/i.test(e.textContent))e.remove()})};
+const _verPacWA=verPaciente;verPaciente=function(id,tab){const r=_verPacWA(id,tab);
+  if(NUBE&&id){const m=medsDe(id)[0],tb=document.querySelector('#modal .phead .toolbar');
+    if(m&&tb)tb.insertAdjacentHTML('afterbegin',`<button class="btn sm medwa" onclick="medWA('${m.id}')">📤 Mediciones a la doctora</button>`)}
+  return r};
 // ---------- Escáner con la cámara (iPhone: Safari no trae lector propio) ----------
 let ZXR=null,ZXC=null;
 function cargarZX(){return window.ZX?Promise.resolve():new Promise((ok,er)=>{const s=document.createElement('script');s.src='zx.min.js';s.onload=ok;s.onerror=er;document.head.appendChild(s)})}
