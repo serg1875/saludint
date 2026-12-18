@@ -509,6 +509,23 @@ body.movil .pos .consbig{order:1}body.movil .pos>div:first-child>.card:nth-of-ty
 body.movil .pos>*>*{margin-bottom:10px}
 body.movil #pacList th:nth-child(n+4),body.movil #pacList td:nth-child(n+4){display:none}body.movil #pacList table{display:table}
 .medwa{background:#fff7e0!important;border-color:#f2c94c!important;color:#6b4e00!important;font-weight:600}
+/* v19 */
+.llego{display:inline-flex;align-items:center;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:600;border:1px dashed #cbd5e1;color:#94a3b8;background:#f8fafc;white-space:nowrap;margin-right:6px}
+.llego.on{border:1px solid #0d9488;color:#fff;background:#14b8a6;box-shadow:0 0 0 3px rgba(20,184,166,.25),0 0 14px rgba(20,184,166,.55);animation:llegoP 2.4s ease-in-out infinite}
+@keyframes llegoP{50%{box-shadow:0 0 0 5px rgba(20,184,166,.15),0 0 20px rgba(20,184,166,.7)}}
+.btn.dots{font-weight:800;letter-spacing:1px;padding-left:10px;padding-right:10px}
+.chip.pcob{background:#fff4d6;color:#8a5a00;border:1px solid #f2c94c}
+.pcobbar{margin-top:8px;background:#fff4d6;border:1px solid #f2c94c;color:#8a5a00;border-radius:8px;padding:6px 10px;font-weight:600;font-size:14px}
+.pcobcard{border:1px solid #f2c94c;background:#fffbeb;margin-bottom:12px}.pcobcard .row{padding:8px 0}
+.masgrid{display:grid;gap:8px;margin:10px 0}.masgrid .btn{justify-content:center;padding:12px}
+.mnac{background:#eef6ff;border:1px solid #cfe1f6;border-radius:10px;padding:8px 12px;margin:8px 0;font-size:14px}.mnac.falta{background:#fff7e0;border-color:#f2c94c}.mnac label{margin:0}
+.agd-top{display:flex;align-items:center;gap:8px;margin-bottom:8px}.agd-top .btn{font-size:20px;padding:8px 16px}.agd-f{flex:1;text-align:center}.agd-f b{display:block;font-size:19px}.agd-f small{color:#64748b}
+.agd-acts{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}.agd-acts input{flex:1;min-width:130px}
+.agd-sede{margin:12px 0 6px;font-weight:700}
+.agd-row{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:#fff;border:1px solid #e1e8f2;border-radius:10px;padding:11px 12px;margin-bottom:6px;font-size:15px;color:inherit}
+.agd-row .t{font-weight:700;width:78px;flex-shrink:0}.agd-row .n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.agd-row.ocup{border-left:4px solid #3b82f6}.agd-row.ocup.st-atendida{border-left-color:#16a34a}.agd-row.libre{background:#f6fbf7;border-style:dashed;color:#15803d}.agd-row.libre .mas{font-size:20px;font-weight:700}
+.agd-row.busy,.agd-row.past{opacity:.5}
 /* ---- Teléfono ---- */
 body.movil{min-width:0!important;overflow-x:hidden;padding-bottom:calc(64px + env(safe-area-inset-bottom))}
 body.movil header{position:sticky;top:0;z-index:50;display:flex;flex-wrap:nowrap;align-items:center;gap:8px;padding:calc(6px + env(safe-area-inset-top)) 12px 6px;min-height:0}
@@ -3360,7 +3377,7 @@ function anonCfgHTML(){return `<div class="card"><h3>🔍 Datos para análisis (
 // =====================================================================
 //  V17: entregado / pendiente por producto y receta → caja
 // =====================================================================
-APPVER='18.3';
+APPVER='19';
 const itemPend=(v,i)=>!esCons(i)&&(i.pend!==undefined?!!i.pend:!!v.entregaPendiente);
 const pendTxt=v=>v.items.filter(i=>itemPend(v,i)).map(i=>`${i.cantidad>1?i.cantidad+' ':''}${i.nombre.replace(/ \(ejemplo\)/,'')}`).join(', ');
 function normCart(){
@@ -3725,6 +3742,101 @@ const _closeModalCam=closeModal;closeModal=function(){pararCam();_closeModalCam(
 const _vPOSM=vPOS;vPOS=function(){const h=_vPOSM();if(!NUBE||!('ontouchstart' in window||navigator.maxTouchPoints>0))return h;
   return h.replace('<input id="scan" class="scan"','<button class="btn camb" onclick="escanearCam()">📷 Escanear con la cámara</button><input id="scan" class="scan"')};
 const _focusScanM=focusScan;focusScan=function(){if(esMovil())return;_focusScanM()};
+
+// ---------- v19: Sala de la doctora, "Por cobrar", agenda de un día en el teléfono, fecha de nacimiento en mediciones ----------
+// Sala simplificada: solo para Salud Integral, en computadora, con usuario de administración (la doctora)
+const salaDra=()=>PERFIL.id==='salud'&&!esMovil()&&!esAsist();
+const sinCobrar=c=>c.estado==='atendida'&&!(+c.monto>0)&&c.formaPago!=='Cortesía / sin costo';
+const _filaSalaD=filaSala;filaSala=function(c,i){
+  if(!salaDra())return _filaSalaD(c,i);
+  const p=pac(c.pacienteId),md=medDeCita(c.id)||medsDe(c.pacienteId).find(m=>m.fecha===c.fecha),viva=['agendada','confirmada'].includes(c.estado);
+  let a='';
+  if(viva)a+=`<button class="btn sm ${md?'medok':''}" onclick="MRET=null;abrirMedicion('${c.pacienteId}','${c.id}')">${md?'✓':'📋'} Mediciones</button>${rxBtnSala(c)}<button class="btn sm primary" onclick="marcarAtendidaDra('${c.id}')">✓ Atendida</button>`;
+  else if(c.estado==='atendida')a+=rxBtnSala(c);
+  a+=`<button class="btn sm dots" onclick="salaMas('${c.id}')" title="Más acciones">⋯</button>`;
+  const cls=c.estado==='atendida'?'done':!viva?'off':c.llegada?'insala':'pend';
+  const llego=viva?(c.llegada?'<span class="llego on">✓ Ya llegó</span>':'<span class="llego">Ya llegó</span>'):'';
+  return `<div class="srow ${cls}">${typeof i==="number"?`<span class="snum">${i+1}</span>`:""}<div class="hora">${fmtHora(c.hora)}</div><div class="who"><a class="lnk" onclick="verPaciente('${p.id}')">${esc(p.nombre)}</a>${edadDe(p)!=null?` <span class="muted sm">· ${edadDe(p)} años</span>`:''} ${alertasPac(p.id)}${alergiaChip(p.id)}${sinCobrar(c)?' <span class="chip pcob">💲 Por cobrar</span>':''}
+  <div class="muted xs">${esc(c.tipo||'')} · ${esc(sedeNom(c.sedeId))}${c.notas?' · '+esc(c.notas):''}</div>${md?`<span class="mvals">${resumenMed(md)}</span>`:''}</div>${llego}${viva?'':chip(c.estado)}<div class="acts">${a}</div></div>`;
+};
+async function marcarAtendidaDra(id){
+  const c=citaById(id);if(!c)return;
+  c.estado='atendida';if(!(+c.monto>0))c.porCobrar=true;addHist(c,'Atendida (marcada por la doctora) · queda por cobrar');
+  await save('citas',c);render();toast('Atendida · queda “por cobrar” para el asistente');
+}
+function salaMas(id){
+  const c=citaById(id);if(!c)return;const p=pac(c.pacienteId)||{},viva=['agendada','confirmada'].includes(c.estado);
+  const b=[];
+  if(viva){b.push(waBtn(c,'hoy','Mandar recordatorio','recordatorioEnviado').replace('btn sm wa','btn wa'));
+    if(!c.llegada)b.push(`<button class="btn" onclick="closeModal();marcarLlegada('${c.id}')">🚪 Marcar que ya llegó</button>`);
+    b.push(`<button class="btn" onclick="closeModal();marcarNoAsistio('${c.id}')">No asistió</button>`)}
+  if(viva||sinCobrar(c))b.push(`<button class="btn primary" onclick="irACaja('${c.id}')">💲 Cobrar en caja</button>`);
+  if(c.estado==='atendida'&&S.config.resenaLink&&!c.resenaPedida&&p.aceptaMensajes!==false)b.push(waBtn(c,'resena','Pedir reseña','resenaPedida').replace('btn sm wa','btn wa'));
+  b.push(`<button class="btn" onclick="closeModal();abrirCita('${c.id}')">📅 Detalle / reagendar</button>`);
+  openModal(`<h3>${esc(p.nombre||'')}</h3><div class="meta">${fmtHora(c.hora)} · ${esc(c.tipo||'')} · ${esc(sedeNom(c.sedeId))}</div><div class="masgrid">${b.join('')}</div><div class="mfoot"><button class="btn" onclick="closeModal()">Cerrar</button></div>`);
+}
+// Lista general de consultas por cobrar (antes solo en línea)
+const _porCobrarHTMLD=porCobrarHTML;porCobrarHTML=function(){return _porCobrarHTMLD().replace('💻 Consultas en línea por cobrar','💲 Consultas por cobrar')};
+
+// Teléfono: atendidas sin cobrar resaltadas y con botón de cobrar
+const _vMovilHoyD=vMovilHoy;vMovilHoy=function(){
+  let h=_vMovilHoyD();
+  citasDia(today()).filter(sinCobrar).forEach(c=>{
+    const k=`onclick="verPaciente('${c.pacienteId}')"`;const i=h.indexOf(k);if(i<0)return;
+    const j=h.indexOf('<div class="mbtns">',i);if(j<0)return;
+    h=h.slice(0,j)+`<div class="pcobbar">💲 Atendida · falta cobrar</div><div class="mbtns"><button class="btn primary" onclick="irACaja('${c.id}')">💲 Cobrar</button>`+h.slice(j+'<div class="mbtns">'.length);
+  });
+  return h;
+};
+// Caja: aviso de atendidas sin cobrar
+const _vPOSD=vPOS;vPOS=function(){
+  const h=_vPOSD();if(PERFIL.id!=='salud'||CART.items.length)return h;
+  const ls=S.citas.filter(c=>sinCobrar(c)&&c.fecha>=addDays(today(),-30)).sort(byFH);if(!ls.length)return h;
+  return `<div class="card pcobcard"><b>💲 ${ls.length} atendida${ls.length>1?'s':''} sin cobrar</b>${ls.map(c=>`<div class="row"><div class="who"><b>${esc(pac(c.pacienteId)?.nombre||'')}</b><div class="muted xs">${c.fecha===today()?'Hoy':fmtFechaC(c.fecha)} · ${fmtHora(c.hora)} · ${esc(c.tipo||'')}</div></div><div class="acts"><button class="btn sm primary" onclick="irACaja('${c.id}')">Cobrar</button></div></div>`).join('')}</div>`+h;
+};
+
+// ---------- Agenda de un día (teléfono) ----------
+let AGDIA=null;
+const _vAgendaD=vAgenda;vAgenda=function(){
+  if(!esMovil())return _vAgendaD();
+  const h=today(),nm=nowMin(),d=AGDIA||h;
+  const cs=citasDia(d).filter(c=>verCanceladas||!['cancelada','reagendada'].includes(c.estado));
+  const ss=sedesActivas().filter(s=>slotsDe(s,d).length||cs.some(c=>c.sedeId===s.id));
+  S.sedes.filter(s=>s.activa===false&&cs.some(c=>c.sedeId===s.id)).forEach(s=>ss.push(s));
+  let html=`<div class="agd-top"><button class="btn" onclick="AGDIA=addDays('${d}',-1);render()">‹</button><div class="agd-f"><b>${d===h?'Hoy':DIAS_C[parseD(d).getDay()]+' '+parseD(d).getDate()}</b><small>${fmtFecha(d)}</small></div><button class="btn" onclick="AGDIA=addDays('${d}',1);render()">›</button></div>
+  <div class="agd-acts">${d!==h?`<button class="btn" onclick="AGDIA=null;render()">Hoy</button>`:''}<input type="date" value="${d}" onchange="if(this.value){AGDIA=this.value;render()}"><button class="btn" onclick="abrirBuscador({})">🔎 Libre</button><button class="btn primary" onclick="nuevaCita({fecha:'${d}'})">+ Cita</button></div>`;
+  if(!ss.length)html+=`<div class="card muted">Sin consulta este día.</div>`;
+  for(const s of ss){
+    const sl=slotsDe(s,d),dur=durSede(s.id),mias=cs.filter(c=>c.sedeId===s.id);
+    const tiempos=[...new Set([...sl,...mias.map(c=>c.hora)])].sort();
+    html+=`<div class="agd-sede">${sedeTag(s.id)}</div>`;
+    for(const t of tiempos){
+      const aqui=mias.filter(c=>c.hora===t),past=d<h||(d===h&&toMin(t)<=nm);
+      if(aqui.length){html+=aqui.map(c=>`<button class="agd-row ocup st-${c.estado}" onclick="abrirCita('${c.id}')"><span class="t">${fmtHora(t)}</span><span class="n">${esc(pac(c.pacienteId)?.nombre||'—')}</span>${chip(c.estado)}</button>`).join('');
+        if(aqui.every(c=>!ACTIVOS.includes(c.estado))&&sl.includes(t)&&!conflicto(d,t,dur)&&!past)html+=`<button class="agd-row libre" onclick="nuevaCita({fecha:'${d}',hora:'${t}',sedeId:'${s.id}'})"><span class="t">${fmtHora(t)}</span><span class="n">Libre</span><span class="mas">＋</span></button>`;}
+      else if(conflicto(d,t,dur))html+=`<div class="agd-row busy"><span class="t">${fmtHora(t)}</span><span class="n muted">ocupado</span></div>`;
+      else html+=past?`<div class="agd-row past"><span class="t">${fmtHora(t)}</span><span class="n">—</span></div>`:`<button class="agd-row libre" onclick="nuevaCita({fecha:'${d}',hora:'${t}',sedeId:'${s.id}'})"><span class="t">${fmtHora(t)}</span><span class="n">Libre</span><span class="mas">＋</span></button>`;
+    }
+  }
+  const bls=S.bloqueos.filter(b=>b.fecha===d);
+  if(bls.length)html+=bls.map(b=>`<div class="blocked">🚫 ${b.sedeId?esc(sedeNom(b.sedeId)):'Todas las sedes'}${b.motivo?': '+esc(b.motivo):''}</div>`).join('');
+  return html;
+};
+
+const _vAgMainD=vAgendaMain;vAgendaMain=function(){const h=_vAgMainD();return esMovil()?h.replace('📅 Agenda de la semana','📅 Agenda del día'):h};
+// ---------- Fecha de nacimiento dentro de Mediciones ----------
+const _abrirMedD=abrirMedicion;abrirMedicion=function(pid,citaId,medId){
+  _abrirMedD(pid,citaId,medId);const p=pac(pid),meta=$('#modal .meta');if(!p||!meta)return;
+  const html=p.fechaNac
+    ?`<div class="mnac" id="mNacBox">Nació el <b>${fmtFecha(p.fechaNac)}</b> · ${edadDe(p)} años <a class="lnk sm" onclick="$('#mNacBox').innerHTML='<label>Fecha de nacimiento<input type=date id=mNac value=${p.fechaNac}></label>'">✏️ Corregir</a></div>`
+    :`<div class="mnac falta"><label>Fecha de nacimiento <span class="muted xs">(no la tenemos; se guarda en su ficha)</span><input type="date" id="mNac" max="${today()}"></label></div>`;
+  meta.insertAdjacentHTML('afterend',html);
+};
+const _guardarMedD=guardarMedicion;guardarMedicion=async function(pid,citaId,medId){
+  const el=$('#mNac'),p=pac(pid);
+  if(el&&p&&el.value&&el.value!==p.fechaNac){p.fechaNac=el.value;await save('pacientes',p)}
+  return _guardarMedD(pid,citaId,medId);
+};
 
 // ---------- Inicio ----------
 (async function(){
