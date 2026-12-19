@@ -526,6 +526,9 @@ body.movil #pacList th:nth-child(n+4),body.movil #pacList td:nth-child(n+4){disp
 .agd-row .t{font-weight:700;width:78px;flex-shrink:0}.agd-row .n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .agd-row.ocup{border-left:4px solid #3b82f6}.agd-row.ocup.st-atendida{border-left-color:#16a34a}.agd-row.libre{background:#f6fbf7;border-style:dashed;color:#15803d}.agd-row.libre .mas{font-size:20px;font-weight:700}
 .agd-row.busy,.agd-row.past{opacity:.5}
+.malg{background:#eef6ff;border:1px solid #cfe1f6;border-radius:10px;padding:8px 12px;margin:8px 0;font-size:14px}.malg.tiene{background:#fdecec;border-color:#f5b5b5;color:#8f1d1d}.malg.falta{background:#fff7e0;border-color:#f2c94c}
+.malg label{margin:0}.malg-no{display:flex!important;align-items:center;gap:8px;margin-top:6px!important;font-weight:600}.malg-no input{width:auto}
+input.fuera{border-color:#dc2626!important;background:#fef2f2!important;box-shadow:0 0 0 2px rgba(220,38,38,.15)}.mrg{color:#b42318;font-size:12px;font-weight:600;margin-top:3px}
 /* ---- Teléfono ---- */
 body.movil{min-width:0!important;overflow-x:hidden;padding-bottom:calc(64px + env(safe-area-inset-bottom))}
 body.movil header{position:sticky;top:0;z-index:50;display:flex;flex-wrap:nowrap;align-items:center;gap:8px;padding:calc(6px + env(safe-area-inset-top)) 12px 6px;min-height:0}
@@ -1805,11 +1808,11 @@ function imprimirAviso(pid){
   <h4>4. Finalidades adicionales y cómo limitar el uso de sus datos</h4>
   <p>Con su autorización: enviarle información de salud, novedades y promociones, e invitarle a encuestas de satisfacción. Su negativa no afecta su atención; puede cambiar de opinión cuando quiera avisándonos en consulta, por WhatsApp o al correo indicado abajo, y le daremos de baja de esos envíos.<br><span class="ck"></span><b>No acepto</b> el uso de mis datos para finalidades adicionales.</p>
   <h4>5. Medios de contacto</h4>
-  <p>Para avisos de citas puede elegir: <span class="ck"></span>WhatsApp <span class="ck"></span>Llamada/SMS <span class="ck"></span>Correo. Por estos medios solo enviaremos datos de agenda, nunca resultados ni diagnósticos; si usted lo pide, también le enviamos por WhatsApp una copia de su receta. WhatsApp y el correo son servicios de terceros con sus propias políticas de privacidad.</p>
+  <p>Para avisos de citas puede elegir: <span class="ck"></span>WhatsApp <span class="ck"></span>Llamada/SMS <span class="ck"></span>Correo. Por estos medios solo enviaremos datos de agenda, nunca resultados ni diagnósticos. WhatsApp y el correo son servicios de terceros con sus propias políticas de privacidad.</p>
   <h4>6. Transferencias</h4>
   <p>No compartimos sus datos sin su consentimiento, salvo los casos que permite la ley (por ejemplo, requerimiento de autoridad competente, o cuando sea necesario para la prevención, el diagnóstico o la atención de su salud).<br><span class="ck"></span><b>Acepto</b> que se compartan con laboratorios o especialistas a los que se me refiera, solo para mi atención.</p>
   <h4>7. Resguardo</h4>
-  <p>Su información se guarda en su expediente, en equipo de cómputo del consultorio y en un servicio de almacenamiento en la nube con acceso restringido, con medidas de seguridad administrativas, técnicas y físicas; solo la consulta el personal autorizado, obligado a guardar confidencialidad. El expediente se conserva el tiempo que exige la NOM-004-SSA3-2012.</p>
+  <p>Su información se guarda en su expediente y en equipo de cómputo del consultorio con medidas de seguridad administrativas, técnicas y físicas; solo la consulta el personal autorizado, obligado a guardar confidencialidad. El expediente se conserva el tiempo que exige la NOM-004-SSA3-2012.</p>
   <h4>8. Derechos ARCO y revocación</h4>
   <p>Puede acceder a sus datos, rectificarlos, cancelarlos u oponerse a su uso, y revocar su consentimiento, presentando una solicitud por escrito en el consultorio o al correo ${blank(C.avCorreo,150)}${C.avTel?` (tel. ${esc(C.avTel)})`:''} con: su nombre, un medio para responderle, copia de su identificación (o la de su representante) y la descripción clara de lo que solicita. Le responderemos en los plazos que marca la ley. Ciertos datos del expediente deben conservarse por obligación legal aunque pida su cancelación, y la revocación no tiene efectos retroactivos. Si considera que no se respetaron sus derechos, puede acudir a la Secretaría Anticorrupción y Buen Gobierno.</p>
   <h4>9. Cambios a este aviso</h4>
@@ -3205,8 +3208,10 @@ function porCobrarHTML(){
 // ---------- Historia clínica ----------
 const HC_ENF=['Diabetes','Hipertensión','Obesidad','Colesterol o triglicéridos altos','Enfermedad del corazón','Infarto o embolia','Cáncer','Tiroides','Enfermedad renal','Hígado graso','Asma','Depresión o ansiedad'];
 const hcDe=p=>(p&&p.hc)||{};
-function alergiasTxt(p){const h=hcDe(p),a=[];if(h.alMed)a.push(h.alMed);if(h.alAli)a.push(h.alAli);if(h.lactosa)a.push('lactosa');return a.join(' · ')}
-function alergiaChip(pid){const p=pac(pid),t=alergiasTxt(p);return t?` <span class="chip alergia" title="Alergias registradas en la historia clínica">⚠ Alergia: ${esc(t)}</span>`:''}
+function hcAlJoin(h){const a=[];if(h.alMed)a.push(h.alMed);if(h.alAli)a.push(h.alAli);if(h.lactosa)a.push('lactosa');return a.join(' · ')}
+function alergiasTxt(p){if(!p)return'';if(p.alergias!==undefined)return p.alergias||'';return hcAlJoin(hcDe(p))}
+const alergiaDiverge=(p,h)=>p&&p.alergias!==undefined&&p.alergias!==hcAlJoin(h);
+function alergiaChip(pid){const p=pac(pid),t=alergiasTxt(p);return t?` <span class="chip alergia" title="Alergias registradas">⚠ Alergia: ${esc(t)}</span>`:''}
 function hcResumen(p){const h=hcDe(p);if(!h.act)return'<span class="muted">Sin historia clínica</span>';const per=(h.per||[]).concat(h.perOtras?[h.perOtras]:[]);return `${per.length?esc(per.join(', ')):'Sin enfermedades registradas'}${h.meds?' · en tratamiento':''}`}
 function hcTab(id){
   const p=pac(id),h=hcDe(p),fem=h.fem||{};const chk=(arr,v)=>arr&&arr.includes(v)?'checked':'';
@@ -3222,7 +3227,7 @@ function hcTab(id){
   <label>Otras enfermedades o detalles<input id="hcPerO" value="${esc(h.perOtras||'')}"></label>
   <label>Medicamentos o tratamientos actuales <span class="muted xs">(uno por renglón: nombre, dosis y cada cuándo)</span><textarea id="hcMeds" rows="3" placeholder="Metformina 850 mg, 1 cada 12 horas">${esc(h.meds||'')}</textarea></label>
   <h4>Alergias</h4>
-  <div class="g3"><label>A medicamentos<input id="hcAlM" value="${esc(h.alMed||'')}" placeholder="Ninguna conocida"></label><label>A alimentos<input id="hcAlA" value="${esc(h.alAli||'')}" placeholder="Ninguna conocida"></label><label style="display:flex;gap:8px;align-items:center;color:var(--ink);margin-top:22px"><input type="checkbox" id="hcLac" ${h.lactosa?'checked':''}> Intolerancia a la lactosa</label></div>
+  <div class="g3"><label>A medicamentos<input id="hcAlM" value="${esc(alergiaDiverge(p,h)?p.alergias:(h.alMed||''))}" placeholder="${p.alergiasNiega?'Niega alergias':'Ninguna conocida'}"></label><label>A alimentos<input id="hcAlA" value="${esc(alergiaDiverge(p,h)?'':(h.alAli||''))}" placeholder="Ninguna conocida"></label><label style="display:flex;gap:8px;align-items:center;color:var(--ink);margin-top:22px"><input type="checkbox" id="hcLac" ${h.lactosa&&!alergiaDiverge(p,h)?'checked':''}> Intolerancia a la lactosa</label></div>
   <div class="g2"><label>Fracturas (cuál y año)<input id="hcFra" value="${esc(h.fracturas||'')}"></label><label>Cirugías (cuál y año)<input id="hcCir" value="${esc(h.cirugias||'')}"></label></div>
   <label>Tratamientos anteriores para bajar de peso (cuáles y cómo le fue)<input id="hcTbp" value="${esc(h.bajarPeso||'')}"></label>
   <div class="g4"><label>Ejercicio<select id="hcEje">${opts(['','No hace','1–2 días por semana','3–4 días por semana','5 o más días'],h.ejercicio||'')}</select></label><label>¿Qué tipo y cuánto tiempo?<input id="hcEjT" value="${esc(h.ejTipo||'')}" placeholder="Caminar 30 min"></label><label>Peso máximo (kg)<input id="hcPmx" type="number" step="0.1" value="${h.pesoMax??''}"></label><label>¿En qué año?<input id="hcPmA" value="${esc(h.pesoMaxA||'')}"></label></div>
@@ -3239,6 +3244,7 @@ async function guardarHC(id){
   const fam={};$$('[data-fam]').forEach(e=>{if(e.checked){const i=e.dataset.fam;fam[HC_ENF[i]]=($(`[data-famq="${i}"]`)?.value||'').trim()}});
   const per=$$('[data-per]').filter(e=>e.checked).map(e=>HC_ENF[e.dataset.per]);
   p.hc={act:today(),motivo:v('#hcMot'),fam,famOtras:v('#hcFamO'),per,perOtras:v('#hcPerO'),meds:v('#hcMeds'),alMed:v('#hcAlM'),alAli:v('#hcAlA'),lactosa:$('#hcLac').checked,fracturas:v('#hcFra'),cirugias:v('#hcCir'),bajarPeso:v('#hcTbp'),ejercicio:v('#hcEje'),ejTipo:v('#hcEjT'),pesoMax:v('#hcPmx')?+v('#hcPmx'):null,pesoMaxA:v('#hcPmA'),vitaminas:v('#hcVit'),tabaco:v('#hcTab'),alcohol:v('#hcAlc'),fem:{embarazos:v('#hcEmb'),fum:v('#hcFum'),ciclos:v('#hcCic'),meno:v('#hcMen'),anti:v('#hcAnt')},notas:v('#hcNot')};
+  {const j=hcAlJoin(p.hc);if(j||p.alergias){p.alergias=j;if(j)p.alergiasNiega=false}}
   await save('pacientes',p);toast('Historia clínica guardada');render();verPaciente(id,'hc');
 }
 function hcDocHTML(p,blanco){
@@ -3317,7 +3323,7 @@ function rxDocDiseno(r){
   const C=S.config,p=pac(r.pacienteId)||{nombre:r.pacienteNombre||''},se=sede(r.sedeId)||{},ed=edadDe(p),m=r.pacienteNombre?{peso:65,talla:160}:rxMedDe(r);
   const dr=C.avResponsable||'',tit=C.rxEsp||'Médico',ced=C.avCedula||'',cedE=C.rxCedEsp||'',inst=C.rxInst||'';
   const tels=C.rxTel||C.avTel||'',mail=C.avCorreo||'',dom=C.rxDomicilio||C.avDomicilio||'';
-  const h=p.hc||{},al=alergiasTxt(p)||(h.act?'Negadas':'');
+  const h=p.hc||{},al=alergiasTxt(p)||(h.act||p.alergiasNiega?'Negadas':'');
   const meds=r.meds||[],filas=Math.max(4,meds.length);
   const obs=[r.dxImp&&r.dx?r.dx:'',r.signos?'Signos: '+r.signos.split(' · ').filter(x=>!/^(Peso|Talla) /.test(x)).join(' · '):''].filter(Boolean);
   const rec=[r.indicaciones||'',r.proxima?`Próxima cita: ${fmtFecha(r.proxima)} de ${r.proxima.slice(0,4)}.`:''].filter(Boolean).join('\n');
@@ -3377,7 +3383,7 @@ function anonCfgHTML(){return `<div class="card"><h3>🔍 Datos para análisis (
 // =====================================================================
 //  V17: entregado / pendiente por producto y receta → caja
 // =====================================================================
-APPVER='19.1';
+APPVER='20';
 const itemPend=(v,i)=>!esCons(i)&&(i.pend!==undefined?!!i.pend:!!v.entregaPendiente);
 const pendTxt=v=>v.items.filter(i=>itemPend(v,i)).map(i=>`${i.cantidad>1?i.cantidad+' ':''}${i.nombre.replace(/ \(ejemplo\)/,'')}`).join(', ');
 function normCart(){
@@ -3843,7 +3849,7 @@ const _vAgMainD=vAgendaMain;vAgendaMain=function(){const h=_vAgMainD();return es
 const _abrirMedD=abrirMedicion;abrirMedicion=function(pid,citaId,medId){
   _abrirMedD(pid,citaId,medId);const p=pac(pid),meta=$('#modal .meta');if(!p||!meta)return;
   const html=p.fechaNac
-    ?`<div class="mnac" id="mNacBox">Nació el <b>${fmtFecha(p.fechaNac)} de ${p.fechaNac.slice(0,4)}</b> · ${edadDe(p)} años <a class="lnk sm" onclick="$('#mNacBox').innerHTML='<label>Fecha de nacimiento<input type=date id=mNac value=${p.fechaNac}></label>'">✏️ Corregir</a></div>`
+    ?`<div class="mnac" id="mNacBox">Nació el <b>${fmtFecha(p.fechaNac)}</b> · ${edadDe(p)} años <a class="lnk sm" onclick="$('#mNacBox').innerHTML='<label>Fecha de nacimiento<input type=date id=mNac value=${p.fechaNac}></label>'">✏️ Corregir</a></div>`
     :`<div class="mnac falta"><label>Fecha de nacimiento <span class="muted xs">(no la tenemos; se guarda en su ficha)</span><input type="date" id="mNac" max="${today()}"></label></div>`;
   meta.insertAdjacentHTML('afterend',html);
 };
@@ -3853,274 +3859,49 @@ const _guardarMedD=guardarMedicion;guardarMedicion=async function(pid,citaId,med
   return _guardarMedD(pid,citaId,medId);
 };
 
-// =====================================================================
-//  V19.2: receta compacta, varias hojas, pie dentro del área imprimible,
-//         cédula profesional y de especialidad
-// =====================================================================
-APPVER='19.2';
-(function(){const st=document.createElement('style');st.textContent=`
-.rxd{height:279mm}
-.rxd-head{padding-top:1.5mm}.rxd-logo{width:28mm;height:28mm}
-.rxd-rule{margin-top:2mm}.rxd-title{padding:3mm 12mm .5mm}
-.rxd-row{margin-top:2mm}
-.rxd-f.il{display:flex;align-items:baseline;gap:2mm;padding:1.4mm 3mm}
-.rxd-f.il label{flex:none;font-size:7.8pt}
-.rxd-f.il div{flex:1;min-height:0;border-bottom:0;padding-top:0;font-size:10.5pt}
-.rxd-box{margin-top:3mm;padding:2.4mm 5mm 2.6mm}.rxd-ln{height:6mm}
-.rxd-sub{padding:3.5mm 12mm 1.5mm}
-.rxd-tab2 th{padding:2mm 4mm}.rxd-tab2 td{height:7mm;padding:2mm 4mm}
-.rxd-bottom{padding-top:3mm}.rxd-rec{min-height:34mm}.rxd-firma .sp{min-height:15mm}
-.rxd-foot{margin:4mm 10mm 9mm;height:10mm;border-radius:2.5mm;padding:0 6mm;overflow:hidden}
-.rxd-foot i{right:0;bottom:0}
-.rxd-cont{display:flex;justify-content:space-between;align-items:flex-end;padding:4mm 12mm 0;flex:none;font-size:9pt;color:#2a3550}.rxd-cont b{color:#173a78;font-size:12pt}
-.rxd-sigue{margin:auto 12mm 0;padding-top:3mm;text-align:right;font-size:9pt;color:#5a6680;flex:none}
-.rxd+.rxd{break-before:page;page-break-before:always}
-#rxMide{position:absolute;left:-10000px;top:0}`;document.head.appendChild(st)})();
 
-function rxdPagina(r,meds,ini,primera,ultima,hoja,total){
-  let h=rxDocDiseno({...r,meds:meds}),ced=S.config.avCedula||'',cedE=S.config.rxCedEsp||'';
-  // fechas completas: "Domingo 2 de febrero de 1979"
-  const larga=f=>{if(!f)return'';const t=`${fmtFecha(f)} de ${f.slice(0,4)}`;return t.charAt(0).toUpperCase()+t.slice(1)},pp=pac(r.pacienteId)||{};
-  if(pp.fechaNac)h=h.replace(`<div>${pp.fechaNac.split('-').reverse().join('/')}</div>`,`<div>${larga(pp.fechaNac)}</div>`);
-  h=h.replace(`<b>${fmtFechaC(r.fecha)} ${r.fecha.slice(0,4)}</b>`,`<b>${larga(r.fecha)}</b>`);
-  // cédulas con su nombre correcto
-  if(cedE)h=h.replace(`<span>Céd. Prof. ${esc(cedE)}</span>`,`<span>Céd. Esp. ${esc(cedE)}</span>`);
-  // datos del paciente: cada dato junto a su etiqueta
-  const filas=[...h.matchAll(/<div class="rxd-row">[\s\S]*?<\/div><\/div>\n/g)].map(x=>x[0]);
-  if(filas.length===2){
-    const d=t=>{const m=[...t.matchAll(/<label>([^<]*)<\/label><div( class="[^"]*")?>([\s\S]*?)<\/div>/g)];return m.map(x=>({l:x[1],c:x[2]||'',v:x[3]}))};
-    const a=d(filas[0]),b=d(filas[1]),f=(x,fl)=>`<div class="rxd-f il"${fl?` style="flex:${fl}"`:''}><label>${x.l.replace('FECHA DE NACIMIENTO','F. NAC.').replace('NOMBRE DEL PACIENTE','PACIENTE')}:</label><div${x.c}>${x.v}</div></div>`;
-    const nuevo=`<div class="rxd-row">${f(a[0],2.1)}${f(a[1],1.6)}</div>\n<div class="rxd-row">${f(b[0],.85)}${f(b[1],.8)}${f(b[2],.8)}${f(b[3],2.2)}</div>\n`;
-    h=h.replace(filas[0],nuevo).replace(filas[1],'');
-  }
-  // numeración del tratamiento cuando sigue en otra hoja
-  if(ini)h=h.replace(/<span class="n">(\d+)\.<\/span>/g,(_,n)=>`<span class="n">${+n+ini}.</span>`);
-  if(!ultima||meds.length<4&&!primera)h=h.replace(/<tr><td><span class="n">\d+\.<\/span><\/td><td><\/td><td><\/td><\/tr>/g,'');
-  if(total>1)h=h.replace(/(<div class="rxd-fecha">[\s\S]*?)(<\/div><\/div>\n  <div class="rxd-row">)/,`$1<small>Hoja ${hoja} de ${total}</small>$2`);
-  if(!primera){
-    const p=pac(r.pacienteId)||{nombre:r.pacienteNombre||''};
-    h=h.replace(/<div class="rxd-head">[\s\S]*?<div class="rxd-sub">TRATAMIENTO<\/div>/,
-      `<div class="rxd-cont"><div><b>${esc(S.config.avResponsable||'')}</b><br>Paciente: <b style="font-size:10.5pt">${esc(p.nombre||'')}</b></div><div style="text-align:right">Fecha: ${larga(r.fecha)}${r.folio?` · Folio ${rxFolio(r)}`:''}<br>Hoja ${hoja} de ${total}</div></div><div class="rxd-rule"></div><div class="rxd-sub">TRATAMIENTO (continuación)</div>`);
-  }
-  if(!ultima)h=h.replace(/<div class="rxd-bottom">[\s\S]*?<div class="rxd-foot">/,`<div class="rxd-sigue">Continúa en la hoja ${hoja+1} →</div><div class="rxd-foot">`);
-  return h;
+// ---------- v20: alergias y números fuera de rango en Mediciones ----------
+function medAlergiaBox(p){
+  const t=alergiasTxt(p),preguntado=t||p.alergiasNiega;
+  const editor=`<div class="malg-ed"><label>¿Tiene alguna alergia? <span class="muted xs">(medicamentos, alimentos u otras)</span><input id="mAlg" placeholder="Ej. penicilina, mariscos" value="${esc(t)}" oninput="if(this.value.trim())$('#mAlgNo').checked=false"></label>
+    <label class="malg-no"><input type="checkbox" id="mAlgNo" ${!t&&p.alergiasNiega?'checked':''} onchange="if(this.checked)$('#mAlg').value=''"> No tiene alergias</label></div>`;
+  if(!preguntado)return `<div class="malg falta" id="mAlgBox">${editor}</div>`;
+  return `<div class="malg ${t?'tiene':''}" id="mAlgBox">${t?`⚠ <b>Alergias:</b> ${esc(t)}`:'Sin alergias conocidas'} <a class="lnk sm" onclick="$('#mAlgBox').innerHTML=decodeURIComponent('${encodeURIComponent(editor)}')">✏️ Corregir</a></div>`;
 }
-function rxdCabe(html){let m=document.getElementById('rxMide');if(!m){m=document.createElement('div');m.id='rxMide';document.body.appendChild(m)}
-  m.innerHTML=html;const el=m.querySelector('.rxd'),ok=el.scrollHeight<=el.clientHeight+1;m.innerHTML='';return ok}
-function rxDocDisenoPaginas(r){
-  const meds=r.meds||[],pags=[];let i=0;
-  while(true){
-    const primera=!pags.length,resto=meds.slice(i);
-    if(rxdCabe(rxdPagina(r,resto,i,primera,true,1,2))||resto.length<=1){pags.push([i,meds.length]);break}
-    let k=resto.length-1;while(k>1&&!rxdCabe(rxdPagina(r,resto.slice(0,k),i,primera,false,1,2)))k--;
-    pags.push([i,i+k]);i+=k;if(pags.length>8)break;
-  }
-  return pags.map(([a,b],n)=>rxdPagina(r,meds.slice(a,b),a,n===0,n===pags.length-1,n+1,pags.length)).join('');
-}
-const _rxDoc192=rxDoc;rxDoc=function(r){return rxEsDiseno()?rxDocDisenoPaginas(r):_rxDoc192(r)};
-
-// Configuración: las dos cédulas juntas y con su nombre
-const _rxCfg192=rxCfgHTML;rxCfgHTML=function(){const C=S.config;return _rxCfg192()
-  .replace('<label>Cédula de especialidad (si aplica)',`<label>Cédula profesional (de médico general)<input value="${esc(C.avCedula||'')}" onchange="S.config.avCedula=this.value;saveConfig();render()"></label><label>Cédula de especialidad (si aplica)`)
-  .replace(/<p class="muted sm" style="margin-top:-4px">Formato provisional[\s\S]*?<\/p>/,'<p class="muted sm" style="margin-top:-4px">La receta lleva las dos cédulas: la profesional (licenciatura de médico) y la de especialidad. La cédula profesional es la misma que aparece en el Aviso de privacidad.</p>')};
-
-// =====================================================================
-//  V19.3: recetas en la nube para el asistente (solo lectura, por N días)
-// =====================================================================
-APPVER='19.3';
-let RXN={unsub:null,sync:false},RX_AL=null;S.rxNube=[];
-const rxNubeDias=()=>Math.max(1,+S.config.rxNubeDias||30);
-const rxNubeCorte=()=>addDays(today(),-rxNubeDias());
-function rxNubeObj(r){const p=pac(r.pacienteId)||{},h=p.hc||{};
-  return {id:r.id,folio:r.folio,pacienteId:r.pacienteId,citaId:r.citaId||'',sedeId:r.sedeId||'',fecha:r.fecha,signos:r.signos||'',
-    dx:r.dxImp?(r.dx||''):'',dxImp:!!r.dxImp,indicaciones:r.indicaciones||'',proxima:r.proxima||'',_al:alergiasTxt(p)||(h.act?'Negadas':''),
-    meds:(r.meds||[]).filter(m=>m&&m.nombre).map(m=>({nombre:m.nombre,presentacion:m.presentacion||'',dosis:m.dosis||'',via:m.via||'',frecuencia:m.frecuencia||'',duracion:m.duracion||'',notas:m.notas||''}))}}
-function rxNubeSubir(r){if(!NB.listo||NB.rol!=='admin'||!r||r.demo)return;
-  if(r.fecha<rxNubeCorte())return rxNubeBorrar(r.id);
-  FB.setDoc(FB.doc(NB.fs,'rxNube',String(r.id)),{d:JSON.stringify(rxNubeObj(r)),fecha:r.fecha,_u:FB.serverTimestamp()}).catch(nbErr)}
-function rxNubeBorrar(id){if(!NB.listo||NB.rol!=='admin')return;const b=FB.writeBatch(NB.fs);b.delete(FB.doc(NB.fs,'rxNube',String(id)));b.commit().catch(nbErr)}
-const _nbSubir193=nbSubir;nbSubir=function(store,obj){_nbSubir193(store,obj);if(store==='recetas')rxNubeSubir(obj)};
-const _nbBorrar193=nbBorrar;nbBorrar=function(store,id){_nbBorrar193(store,id);if(store==='recetas')rxNubeBorrar(id)};
-// La computadora de la doctora sube lo reciente y borra de la nube lo que pasó el plazo
-async function rxNubeMantener(enNube){
-  const corte=rxNubeCorte(),b=FB.writeBatch(NB.fs);let n=0;
-  enNube.forEach((f,id)=>{if(!f||f<corte){b.delete(FB.doc(NB.fs,'rxNube',id));n++}});
-  S.recetas.filter(r=>!r.demo&&r.fecha>=corte&&!enNube.has(String(r.id))).forEach(r=>{if(n<450){b.set(FB.doc(NB.fs,'rxNube',String(r.id)),{d:JSON.stringify(rxNubeObj(r)),fecha:r.fecha,_u:FB.serverTimestamp()});n++}});
-  if(n)await b.commit().catch(nbErr);
-}
-function rxNubeEscuchar(){
-  if(RXN.unsub)RXN.unsub();RXN.sync=false;
-  RXN.unsub=FB.onSnapshot(FB.collection(NB.fs,'rxNube'),snap=>{
-    const L=[];snap.docs.forEach(d=>{try{L.push(JSON.parse(d.data().d))}catch(e){}});S.rxNube=L;
-    if(NB.rol==='admin'&&!snap.metadata.fromCache&&!RXN.sync){RXN.sync=true;rxNubeMantener(new Map(snap.docs.map(d=>[d.id,d.data().fecha])))}
-    if(esAsist()){NB.pend=true;nbRepintar()}
-  },e=>{if(!(e&&e.code==='permission-denied'))nbErr(e)});
-}
-const _nbEsc193=nbEscuchar;nbEscuchar=function(){_nbEsc193();rxNubeEscuchar()};
-
-// Impresión / compartir desde la nube (las alergias vienen con la receta)
-const _alTxt193=alergiasTxt;alergiasTxt=function(p){return RX_AL!==null?RX_AL:_alTxt193(p)};
-function rxNubeImprimir(id){const r=(S.rxNube||[]).find(x=>x.id===id);if(!r)return toast('Esa receta ya no está disponible');
-  RX_AL=r._al||'';try{rxPagina();imprimir(rxDoc(r))}finally{RX_AL=null}}
-
-// Vista del asistente: Pacientes → Recetas
-function vRecetasNube(){
-  const q=norm(buscaRx).trim(),rs=[...(S.rxNube||[])].sort((a,b)=>(b.fecha+(b.folio||0)).localeCompare(a.fecha+(a.folio||0),undefined,{numeric:true}))
-    .filter(r=>!q||norm((pac(r.pacienteId)?.nombre||'')+' '+(r.meds||[]).map(m=>m.nombre).join(' ')+' '+rxFolio(r)+' '+fmtFechaC(r.fecha)).includes(q));
-  return `<div class="toolbar"><h2>Recetas</h2><span class="muted">(${(S.rxNube||[]).length})</span><span class="spacer"></span><input placeholder="Buscar paciente, medicamento o folio…" style="width:min(300px,100%)" value="${esc(buscaRx)}" oninput="buscaRx=this.value;clearTimeout(window._rxT);window._rxT=setTimeout(()=>{render();const i=document.querySelector('#main input');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}},250)"></div>
-  <p class="muted xs" style="margin:-4px 0 8px">Aquí están las recetas de los últimos ${rxNubeDias()} días. Si buscan una más antigua, pídela a la doctora. Para mandarla por WhatsApp: toca <b>Imprimir / compartir</b> y en la pantalla de impresión toca el botón de compartir.</p>
-  <div class="card" style="padding:6px 12px">${rs.length?rs.slice(0,200).map(r=>{const p=pac(r.pacienteId);return `<div class="row"><div class="who"><b>${esc(p?.nombre||'Paciente')}</b><div class="muted xs">${fmtFechaC(r.fecha)} ${r.fecha.slice(0,4)} · ${rxFolio(r)} · ${esc(sedeNom(r.sedeId))}</div><span class="sm">${(r.meds||[]).map(m=>esc(m.nombre)).join(' · ')||'<span class="muted">Solo indicaciones</span>'}</span></div><div class="acts"><button class="btn sm primary" onclick="rxNubeImprimir('${r.id}')">🖨 Imprimir / compartir</button></div></div>`}).join(''):'<div class="empty">No hay recetas en este periodo.</div>'}</div>`;
-}
-const _vPac193=vPacientes;vPacientes=function(){if(!esAsist())return _vPac193();if(PSUB==='recetas')PSUB='lista';
-  return `<div class="tabs" style="margin-top:-4px">${[['lista','👤 Pacientes'],['rxn','📝 Recetas']].map(([k,l])=>`<button class="${PSUB===k?'on':''}" onclick="PSUB='${k}';render()">${l}${k==='rxn'&&(S.rxNube||[]).length?`<span class="n">${S.rxNube.length}</span>`:''}</button>`).join('')}</div>`+(PSUB==='rxn'?vRecetasNube():_vPac13())};
-// En el detalle de la cita: botón para ver la receta (asistente)
-const _rxBtnCita193=rxBtnCita;rxBtnCita=function(c){if(!esAsist())return _rxBtnCita193(c);const r=(S.rxNube||[]).find(x=>x.citaId===c.id);
-  return r?`<button class="rxbig ok" onclick="rxNubeImprimir('${r.id}')"><span class="mi">📝</span><span class="mt"><b>Receta ${rxFolio(r)}</b><small>${(r.meds||[]).map(m=>esc(m.nombre)).join(', ')||'Ver receta'}</small></span><span class="ma">›</span></button>`:''};
-// Configuración: plazo en la nube
-const _rxCfg193=rxCfgHTML;rxCfgHTML=function(){return _rxCfg193().replace('<label>Teléfono en la receta',`<label>Días que el asistente ve las recetas<input type="number" min="1" max="365" value="${rxNubeDias()}" onchange="S.config.rxNubeDias=Math.max(1,+this.value||30);saveConfig();RXN.sync=false;if(NB.listo&&NB.rol==='admin')rxNubeEscuchar()"></label><label>Teléfono en la receta`)};
-
-// =====================================================================
-//  V19.4: en el iPhone la receta se ve en pantalla y se envía por WhatsApp
-//         (en las apps de pantalla de inicio del iPhone no funciona imprimir)
-// =====================================================================
-APPVER='19.6';
-function rxTexto(r){const C=S.config,p=pac(r.pacienteId)||{},via=x=>x.via&&x.via!=='Otra'?'vía '+x.via.toLowerCase().replace(' (en la piel)',''):'';
-  const L=[`RECETA · ${C.nombreConsultorio||''}`.trim(),C.avResponsable||'',`Paciente: ${p.nombre||''}`,`Fecha: ${fmtFechaC(r.fecha)} ${r.fecha.slice(0,4)}${r.folio?` (Folio ${rxFolio(r)})`:''}`,'','TRATAMIENTO'];
-  (r.meds||[]).forEach((m,i)=>{L.push(`${i+1}. ${m.nombre}${m.presentacion?' ('+m.presentacion+')':''}`);const d=[m.dosis,via(m),m.frecuencia,m.duracion].filter(Boolean).join(' · ');if(d)L.push('   '+d);if(m.notas)L.push('   '+m.notas)});
-  if(r.indicaciones)L.push('','RECOMENDACIONES',r.indicaciones);
-  if(r.proxima)L.push('',`Próxima cita: ${fmtFecha(r.proxima)} de ${r.proxima.slice(0,4)}`);
-  L.push('','Copia informativa de su receta.');return L.filter((x,i)=>x!==''||L[i-1]!=='').join('\n')}
-function rxNubeImprimirYa(id){const r=(S.rxNube||[]).find(x=>x.id===id);if(!r)return;RX_AL=r._al||'';try{rxPagina();imprimir(rxDoc(r))}finally{RX_AL=null}}
-async function rxNubeCompartir(id){const r=(S.rxNube||[]).find(x=>x.id===id);if(!r)return;try{await navigator.share({text:rxTexto(r)})}catch(e){}}
-rxNubeImprimir=function(id){const r=(S.rxNube||[]).find(x=>x.id===id);if(!r)return toast('Esa receta ya no está disponible');
-  const p=pac(r.pacienteId)||{},url=waLink(p.telefono,rxTexto(r));let doc;RX_AL=r._al||'';try{doc=rxDoc(r)}finally{RX_AL=null}
-  openModal(`<h3>📝 Receta ${rxFolio(r)} · ${esc(p.nombre||'')}</h3>
-  <div class="toolbar" style="margin:0 0 10px;flex-wrap:wrap;gap:8px">
-   ${url?`<a class="btn primary wa" href="${url}" target="_blank" rel="noopener">💬 Enviar por WhatsApp a ${esc((p.nombre||'').split(' ')[0])} · ${esc(p.telefono||'')}</a>`:'<span class="muted sm">La paciente no tiene teléfono registrado.</span>'}
-   ${navigator.share?`<button class="btn" onclick="rxNubeCompartir('${r.id}')">↗ Compartir a otro contacto</button>`:''}
-   ${!ES_TOUCH?`<button class="btn" onclick="closeModal();rxNubeImprimirYa('${r.id}')">🖨 Imprimir</button>`:''}
-   <span class="spacer"></span><button class="btn" onclick="closeModal()">Cerrar</button></div>
-  <div id="rxPrev" style="overflow:hidden;background:#e9edf3;border-radius:8px;padding:6px"><div id="rxPrevIn">${doc}</div></div>
-  <p class="muted xs" style="margin-top:6px">Por WhatsApp se envía el texto de la receta (medicamentos, dosis e indicaciones). La receta firmada original es la impresa.</p>`,true);
-  setTimeout(()=>{const w=$('#rxPrev'),i=$('#rxPrevIn');if(!w||!i)return;const z=Math.min(1,(w.clientWidth-12)/816);i.style.zoom=z;i.querySelectorAll('.rxd').forEach(x=>x.style.marginBottom='12px')},30)};
-// Botón con el nombre correcto
-const _vRxN194=vRecetasNube;vRecetasNube=function(){return _vRxN194().replaceAll('🖨 Imprimir / compartir','📄 Ver / enviar').replace('Para mandarla por WhatsApp: toca <b>Imprimir / compartir</b> y en la pantalla de impresión toca el botón de compartir.','Toca <b>Ver / enviar</b> para verla y mandarla por WhatsApp.')};
-
-// =====================================================================
-//  V19.7: en las computadoras de administración se ven también las recetas
-//         hechas en otra computadora (desde la nube, solo lectura)
-// =====================================================================
-APPVER='19.7';
-function rxSoloNube(pid){if(!NB.listo||NB.rol!=='admin')return[];const ids=new Set(S.recetas.map(r=>String(r.id)));
-  return (S.rxNube||[]).filter(r=>!ids.has(String(r.id))&&(!pid||r.pacienteId===pid)).sort((a,b)=>(b.fecha+(b.folio||0)).localeCompare(a.fecha+(a.folio||0),undefined,{numeric:true}))}
-function rxNubeFilas(L,conPac){return L.map(r=>{const p=pac(r.pacienteId);return `<div class="row"><div class="sm" style="width:150px"><b>${fmtFechaC(r.fecha)} ${r.fecha.slice(0,4)}</b><div class="muted xs">${rxFolio(r)} · ${esc(sedeNom(r.sedeId))}</div></div><div class="who">${conPac&&p?`<a class="lnk" onclick="verPaciente('${p.id}','recetas')">${esc(p.nombre)}</a><br>`:''}<span class="sm">${(r.meds||[]).map(m=>esc(m.nombre)).join(' · ')||'<span class="muted">Solo indicaciones</span>'}</span></div><div class="acts"><button class="btn sm primary" onclick="rxNubeImprimir('${r.id}')">📄 Ver / imprimir</button></div></div>`}).join('')}
-function rxNubeBloque(L,conPac){return L.length?`<div class="card" style="padding:6px 12px;margin-top:10px;border-left:4px solid #2864b5"><h3 style="margin:6px 0 2px">☁️ Hechas en otra computadora <span class="muted sm">(${L.length})</span></h3><p class="muted xs" style="margin:0 0 4px">Copias de la nube de los últimos ${rxNubeDias()} días, solo para ver, imprimir o enviar. Para cambiarlas, se editan en la computadora donde se hicieron.</p>${rxNubeFilas(L,conPac)}</div>`:''}
-const _vRecetas197=vRecetas;vRecetas=function(){const h=_vRecetas197(),q=norm(buscaRx).trim();
-  const L=rxSoloNube().filter(r=>!q||norm((pac(r.pacienteId)?.nombre||'')+' '+(r.meds||[]).map(m=>m.nombre).join(' ')+' '+rxFolio(r)).includes(q));
-  const i=h.lastIndexOf('<button class="fab"');return i>0?h.slice(0,i)+rxNubeBloque(L,true)+h.slice(i):h+rxNubeBloque(L,true)};
-const _recetasPac197=recetasPac;recetasPac=function(id){return _recetasPac197(id)+rxNubeBloque(rxSoloNube(id),false)};
-// repintar también en administración cuando llegan recetas de la nube
-const _rxEsc197=rxNubeEscuchar;rxNubeEscuchar=function(){_rxEsc197();const u=RXN.unsub;
-  const u2=FB.onSnapshot(FB.collection(NB.fs,'rxNube'),()=>{if(NB.rol==='admin'&&TAB==='pacientes'){NB.pend=true;nbRepintar()}},()=>{});RXN.unsub=()=>{u&&u();u2()}};
-
-// =====================================================================
-//  V19.8: visor de receta a pantalla completa (se desliza y se amplía)
-//         y "imprimir diagnóstico" marcado por defecto
-// =====================================================================
-APPVER='19.8';
-(function(){const st=document.createElement('style');st.textContent=`
-#rxVer{position:fixed;inset:0;z-index:80;background:#e9edf3;display:flex;flex-direction:column}
-#rxVer .rv-top{flex:none;background:#fff;padding:calc(10px + env(safe-area-inset-top)) 12px 10px;box-shadow:0 2px 8px rgba(0,0,0,.12);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-#rxVer .rv-top h3{margin:0;font-size:16px;flex:1 1 100%}
-#rxVer .rv-scroll{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:10px 8px calc(20px + env(safe-area-inset-bottom))}
-#rxVer .rv-pg{margin:0 auto 12px;box-shadow:0 2px 10px rgba(0,0,0,.15);background:#fff;overflow:hidden}
-#rxVer .rv-pg>.rxd{transform-origin:0 0;margin:0}
-#rxVer .rv-nota{font-size:12px;color:#5a6680;text-align:center;margin:4px 0 0}
-.rxd table.rxd-tab2{display:table!important;overflow:visible}`;document.head.appendChild(st)})();
-let RXV={id:null,full:false};
-function rxVisorPintar(){const sc=$('#rxVer .rv-scroll');if(!sc)return;
-  const W=sc.clientWidth-16,pxmm=96/25.4,w=215.9*pxmm,h=279*pxmm,z=RXV.full?1:Math.min(1,W/w);
-  sc.querySelectorAll('.rv-pg').forEach(pg=>{pg.style.width=(w*z)+'px';pg.style.height=(h*z)+'px';pg.firstElementChild.style.transform=`scale(${z})`});
-  const b=$('#rvZoom');if(b)b.textContent=RXV.full?'🔍 Ajustar a pantalla':'🔍 Ampliar'}
-function rxVisorCerrar(){$('#rxVer')?.remove();removeEventListener('resize',rxVisorPintar)}
-rxNubeImprimir=function(id){const r=(S.rxNube||[]).find(x=>x.id===id);if(!r)return toast('Esa receta ya no está disponible');
-  const p=pac(r.pacienteId)||{},url=waLink(p.telefono,rxTexto(r));let doc;RX_AL=r._al||'';try{doc=rxDoc(r)}finally{RX_AL=null}
-  closeModal();rxVisorCerrar();RXV={id,full:false};
-  const pags=doc.split(/(?=<div class="rxd">)/).filter(x=>x.trim()).map(x=>`<div class="rv-pg">${x}</div>`).join('');
-  document.body.insertAdjacentHTML('beforeend',`<div id="rxVer"><div class="rv-top"><h3>📝 Receta ${rxFolio(r)} · ${esc(p.nombre||'')}</h3>
-   ${url?`<a class="btn primary wa sm" href="${url}" target="_blank" rel="noopener">💬 WhatsApp a ${esc((p.nombre||'').split(' ')[0])} · ${esc(p.telefono||'')}</a>`:'<span class="muted xs">Sin teléfono registrado</span>'}
-   ${navigator.share?`<button class="btn sm" onclick="rxNubeCompartir('${r.id}')">↗ Otro contacto</button>`:''}
-   ${!ES_TOUCH?`<button class="btn sm" onclick="rxVisorCerrar();rxNubeImprimirYa('${r.id}')">🖨 Imprimir</button>`:''}
-   <button class="btn sm" id="rvZoom" onclick="RXV.full=!RXV.full;rxVisorPintar()">🔍 Ampliar</button><span class="spacer"></span><button class="btn sm" onclick="rxVisorCerrar()">✕ Cerrar</button></div>
-   <div class="rv-scroll">${pags}<p class="rv-nota">Por WhatsApp se envía el texto de la receta. La receta firmada original es la impresa.</p></div></div>`);
-  rxVisorPintar();addEventListener('resize',rxVisorPintar)};
-// Diagnóstico: imprimir marcado por defecto (se puede desmarcar en cada receta o en Configuración)
-const _rxNueva198=rxNueva;rxNueva=function(pid,citaId){_rxNueva198(pid,citaId);if(RX&&!RX.id&&S.config.rxDx!==false){RX.dxImp=true;const c=$('#rxDxI');if(c)c.checked=true}};
-const _rxCfg198=rxCfgHTML;rxCfgHTML=function(){return _rxCfg198().replace(/<input type="checkbox" (checked)? onchange="S\.config\.rxDx=this\.checked;saveConfig\(\)">/,`<input type="checkbox" ${S.config.rxDx!==false?'checked':''} onchange="S.config.rxDx=this.checked;saveConfig()">`)};
-
-// =====================================================================
-//  V20: frases nuevas de la sala, "Próximo espacio libre" en naranja,
-//       receta: diagnóstico arriba y signos con lápiz, signos del día al imprimir
-// =====================================================================
-APPVER='20';
-(function(){const st=document.createElement('style');st.textContent=`
-.dlbl{white-space:normal!important;max-width:94%;text-align:center;line-height:1.25}
-.nx.libre{background:#f26b1d;border-color:#e05a0f;color:#fff;cursor:pointer;text-align:left;font-family:inherit;box-shadow:0 3px 12px rgba(242,107,29,.35)}
-.nx.libre span,.nx.libre small{color:#fff;opacity:.95}.nx.libre span{font-weight:700;font-size:12.5px}
-.nx.libre b{color:#fff;font-size:26px;font-weight:800}.nx.libre:hover{background:#e05a0f}
-.nx.libre.vacio{background:#fff3ea;border-color:#f6c39f;color:#a8470a;cursor:default;box-shadow:none}.nx.libre.vacio b,.nx.libre.vacio span,.nx.libre.vacio small{color:#a8470a}
-.rxsig{display:flex;align-items:center;gap:8px;background:#f3f6fa;border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-size:13.5px;color:#4a5670;margin:4px 0 10px}
-.rxsig b{color:#173a78;font-weight:600}.rxsig .vac{color:#b5651d}.rxsig button{margin-left:auto}
-#rxDx.grande{min-height:64px;font-size:15px}`;document.head.appendChild(st)})();
-
-// ---------- Frases de la sala (Salud Integral) ----------
-const FRASES_SALA={
- inicio:['Un paciente a la vez, tú puedes.','Respira, sonríe y continúa.','Vas mejor de lo que crees.','Tu esfuerzo también merece reconocimiento.','Hoy estás haciendo algo importante.','Un paso más, una vida atendida.','No necesitas correr, solo continuar.','La energía vuelve, sigue adelante.','Tú puedes con este día.','Cada consulta cuenta.','¡No te rindas, lo mejor está por venir!'],
- cansada:['¡Ánimo! Lo estás haciendo muy bien.','Respira profundo, esto también pasará.','No es una carrera, es una misión.','Ya hiciste mucho, falta un poquito menos.','Un pequeño descanso mental y seguimos.','Tu mejor versión también necesita respirar.','¡Vamos! Que todavía hay energía guardada.','El cansancio es temporal, tu vocación permanece.','Paciencia, ya estamos más cerca.','¡Tú puedes, no aflojes ahora!'],
- final:['¡Ya casi! El final está a la vista.','¡Solo faltan 3! ¡Esto ya huele a victoria!','¡Dos más y estamos del otro lado!','La meta está cada vez más cerca.','¡Último esfuerzo, campeona!','¡Ya se ve la luz al final del consultorio!','Cada paciente menos, una sonrisa más.','¡Vamos cerrando con broche de oro!','¡La recta final ha comenzado!'],
- risa:['¡El café no se va a tomar solo!','Tu yo del futuro te está agradeciendo.','¡Ya casi puedes volver a ser persona!','Modo supervivencia: activado.','¡La bata pesa menos cuando faltan pocos!','¡Un paciente más y un paso hacia la libertad!','Recuerda: después de la consulta existe la vida.','¡No estás cansada, estás acumulando experiencia!','¡El sillón de descanso ya te está esperando!','¡Aguanta, que Netflix no se va a ver solo!'],
- fin:['¡Misión cumplida! Hoy diste lo mejor.','Gracias a Dios, un día más terminado.','Hoy también hiciste la diferencia.','Trabajo terminado, tranquilidad merecida.','¡Lo lograste! Ahora toca descansar.','Cada paciente fue una oportunidad de ayudar.','Hoy sembraste bienestar, mañana será otro día.','Cierra el día con orgullo y gratitud.','¡Consultorio cerrado, conciencia tranquila!','Lo hiciste bien. Ahora descansa.']};
-function fraseSala(pend,tot){
-  const at=tot-pend,pct=tot?at/tot:0,clave=`${at}-${Math.floor(Date.now()/900000)}`; // cambia al atender y cada 15 min
-  let M;try{M=JSON.parse(localStorage.getItem('frasesSala')||'{}')}catch(e){M={}}
-  if(M.dia!==today())M={dia:today(),usadas:[]};
-  const grupo=!pend?'fin':pend<=3?'final':pct<.4?'inicio':'cansada';
-  if(M.clave===clave&&M.grupo===grupo&&M.txt)return M.txt;
-  let g=grupo;if(pend&&pct>=.5&&Math.random()<.25)g='risa';
-  let L=FRASES_SALA[g].filter(t=>(!/faltan 3/i.test(t)||pend===3)&&(!/Dos más/.test(t)||pend===2));
-  let libres=L.filter(t=>!M.usadas.includes(t));if(!libres.length){M.usadas=M.usadas.filter(t=>!L.includes(t));libres=L}
-  const txt=libres[Math.floor(Math.random()*libres.length)];
-  M.usadas.push(txt);M.clave=clave;M.grupo=grupo;M.txt=txt;try{localStorage.setItem('frasesSala',JSON.stringify(M))}catch(e){}
-  return txt;
-}
-if(PERFIL.id==='salud'){animoDia=function(p,t){return t?fraseSala(p,t):''}}
-
-// ---------- Próximo espacio libre: naranja y abre Nueva cita ----------
-const _salaHoy20=salaHoy;salaHoy=function(){
-  let h=_salaHoy20();const i=h.indexOf('<div class="nx"><span>Próximo espacio libre</span>');if(i<0)return h;
-  const j=h.indexOf('</div>',h.indexOf('<small>',i))+6;
-  const f=today(),nm=nowMin(),pend=citasDia(f).filter(c=>pac(c.pacienteId)&&['agendada','confirmada'].includes(c.estado)).map(c=>({a:toMin(c.hora),b:toMin(c.hora)+(+c.duracion||30),s:c.sedeId})).sort((x,y)=>x.a-y.a);
-  let hu=null;for(let k=0;k<pend.length-1;k++){const ini=Math.max(pend[k].b,nm),fin=pend[k+1].a;if(fin-ini>=20){hu={a:ini,b:fin,s:pend[k].s};break}}
-  const box=hu?`<button class="nx libre" onclick="nuevaCitaEn('${f}','${fromMin(hu.a)}','${hu.s}')" title="Toca para agendar en este espacio"><span>Próximo espacio libre</span><b>${fmtHora(fromMin(hu.a))} – ${fmtHora(fromMin(hu.b))}</b><small>${hu.b-hu.a} min · toca para agendar</small></button>`
-    :`<div class="nx libre vacio"><span>Próximo espacio libre</span><b>—</b><small>sin huecos entre citas</small></div>`;
-  return h.slice(0,i)+box+h.slice(j);
+const _abrirMed20=abrirMedicion;abrirMedicion=function(pid,citaId,medId){
+  _abrirMed20(pid,citaId,medId);const p=pac(pid);if(!p)return;
+  const ref=$('#mNacBox')||$('#modal .mnac')||$('#modal .meta');if(ref)ref.insertAdjacentHTML('afterend',medAlergiaBox(p));
+  medRangoInit();
 };
-
-function nuevaCitaEn(f,h,s){nuevaCita({fecha:f,hora:h,sedeId:s});setTimeout(()=>{const sel=$('#nHora');if(sel&&sel.value!==h){const o=[...sel.options].find(x=>x.value===h);if(o)sel.value=h;else{const x=$('#nHoraOtra');if(x){x.value=h;try{chequeo()}catch(e){}}}}},80)}
-// ---------- Receta: diagnóstico arriba y signos con lápiz ----------
-const _rxEditor20=rxEditor;rxEditor=function(){_rxEditor20();
-  const sig=$('#rxSig'),dx=$('#rxDx');if(!sig||!dx)return;
-  const lblSig=sig.closest('label'),lblDx=dx.closest('label'),fila=lblDx.parentElement;
-  // diagnóstico: cuadro grande, justo después de fecha y sede
-  const ta=document.createElement('textarea');ta.id='rxDx';ta.className='grande';ta.value=dx.value;ta.placeholder='Escribe aquí el diagnóstico';dx.replaceWith(ta);
-  lblDx.firstChild.textContent='Diagnóstico ';
-  fila.style.gridTemplateColumns='1fr';fila.style.gap='4px';const ck=$('#rxDxI')?.closest('label');if(ck)ck.style.marginTop='0';lblSig.before(fila);
-  // signos: renglón de solo lectura con lápiz
-  const v=sig.value.trim();lblSig.style.display='none';
-  lblSig.insertAdjacentHTML('afterend',`<div class="rxsig" id="rxSigVer"><span>📋 Signos de hoy: ${v?`<b>${esc(v)}</b>`:'<span class="vac">Sin mediciones de hoy</span>'}</span><button class="btn sm" type="button" onclick="$('#rxSigVer').remove();$('#rxSig').closest('label').style.display='';$('#rxSig').focus()">✏️ Editar</button></div>`);
+// Rangos humanamente posibles (si se sale, se avisa; no bloquea)
+const MED_RANGO={peso:[2,300,'kg'],talla:[40,220,'cm'],glucosa:[20,600,'mg/dL'],sis:[60,260,'mmHg'],dia:[30,160,'mmHg'],spo2:[50,100,'%'],fc:[30,220,'lpm']};
+const MED_ID={peso:'mPeso',talla:'mTalla',glucosa:'mGlu',sis:'mSis',dia:'mDia',spo2:'mSpo',fc:'mFc'};
+function medInput(k){return $('#'+MED_ID[k])}
+function medRangoInit(){
+  Object.keys(MED_RANGO).forEach(k=>{const el=medInput(k);if(!el||el.dataset.rg)return;el.dataset.rg=k;el.addEventListener('input',()=>medRangoChk(el,k))});
+}
+function medRangoChk(el,k){
+  const [mn,mx,u]=MED_RANGO[k],v=parseFloat(String(el.value).replace(',','.'));
+  let w=el.parentNode.querySelector('.mrg');
+  const fuera=el.value!==''&&!isNaN(v)&&(v<mn||v>mx);
+  el.classList.toggle('fuera',fuera);
+  if(fuera){if(!w){w=document.createElement('div');w.className='mrg';el.parentNode.appendChild(w)}w.textContent=`¿${el.value} ${u}? Revisa el número (lo normal está entre ${mn} y ${mx}).`}
+  else if(w)w.remove();
+  return fuera?`${MED_NOMBRE[k]||k}: ${el.value} ${u}`:null;
+}
+const MED_NOMBRE={peso:'Peso',talla:'Talla',glucosa:'Glucosa',sis:'Presión sistólica',dia:'Presión diastólica',spo2:'Oxigenación',fc:'Frecuencia cardiaca'};
+const _guardarMed20=guardarMedicion;guardarMedicion=async function(pid,citaId,medId){
+  const fuera=Object.keys(MED_RANGO).map(k=>{const el=medInput(k);return el?medRangoChk(el,k):null}).filter(Boolean);
+  if(fuera.length&&!confirm(`Revisa estos números, parecen fuera de lo normal:\n\n• ${fuera.join('\n• ')}\n\n¿Son correctos? (Aceptar = guardar así · Cancelar = corregir)`))return;
+  const p=pac(pid),a=$('#mAlg'),no=$('#mAlgNo');
+  if(p&&(a||no)){
+    const t=a?a.value.trim():'';let cambio=false;
+    if(t){if(p.alergias!==t||p.alergiasNiega){p.alergias=t;p.alergiasNiega=false;cambio=true}}
+    else if(no&&no.checked){if(p.alergias!==''||!p.alergiasNiega){p.alergias='';p.alergiasNiega=true;cambio=true}}
+    if(cambio){p.alergiasAct=today();await save('pacientes',p)}
+  }
+  return _guardarMed20(pid,citaId,medId);
 };
-// Al imprimir: si la receta no trae signos, se toman las mediciones del día
-const _rxDoc20=rxDoc;rxDoc=function(r){if(r&&!r.signos&&!r.pacienteNombre){const m=rxMedDe(r);if(m)r={...r,signos:signosTxt(m)}}return _rxDoc20(r)};
 
 // ---------- Inicio ----------
 (async function(){
